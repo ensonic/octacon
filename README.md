@@ -35,8 +35,7 @@ as the vendor and select `Octacon` as the hardware. Ensure both midi ports have
 ## Usage
 
 TODO:
-* active/passive mode
-* control and navigation mode
+* extend navigation mode
 
 # Hardware & Firmware
 
@@ -44,20 +43,26 @@ TODO:
 * 8 endless dual wiper potentiometers with buttons (RV142FPF-40B1-15F-0B20K-004)
 * 3 analog multiplexers (e.g. CD74HC4051)
 * 8 NeoPixel LEDs (WS2812x)
-* 2 128x64 OLED displays connected via SPI
-* 1 capacitive touch control
+* 2 128x64 OLED 2.42" display breakouts connected via SPI
+* 1 capacitive touch control (split pin)
+* 2 7 pin female to female dupont cables (200 mm, 2.54 mm Pitch)
+* 2 17 pin fpc cables (50 mm, 17P, Same Side(A type), 0.5 mm Pitch)
+* 8 knobs for the potentiometers (d-shaft, ⌀ 6 mm)
 
 The `pcb` subfolder has the the schematics and the pcb files for [easyeda](https://easyeda.com/).
-You should be able to import them into the Std Edition.
+You should be able to import them into the Std Edition. The pcb would have the
+LEDs and multiplexers already included.
 
 ## Enclosure
 
-The `3d` subfolder has openScad files and rendered STL for 3d printing.
+The `3d` subfolder has openScad files and rendered STL for 3d printing. You'll
+need to print `front.stl` and `back.stl` in the color of your choice. And
+you'll need to print `led.stl` in a transparent material (using a hex infill)
+8 times.
 
-The front_test.scad is mostly for prototyping:
-Front view | Side View
-:---------:|:---------:
-![front](/docs/img/20250325.enc_housing_front.jpg) | ![front](/docs/img/20250325.enc_housing_side.jpg)
+The `*_test.stl` are a quarter of the case that can be used to test-print modifications.
+
+TODO: upload 3mf with all in one.
 
 ## MIDI implementation
 
