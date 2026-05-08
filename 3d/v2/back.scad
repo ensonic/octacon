@@ -97,6 +97,12 @@ difference() {
         translate([+(casew2-3.5),-(caseh2-3.5),wd2]) { screw_tube(cased-wd, m3d); }
         translate([-(casew2-3.5),+(caseh2-3.5),wd2]) { screw_tube(cased-wd, m3d); }
         translate([+(casew2-3.5),+(caseh2-3.5),wd2]) { screw_tube(cased-wd, m3d); }
+        
+        // tubes for the base screw
+        translate([-(pcbw2-2.5),-(pcbh2-2.5),-(cased2-3.4)]) { screw_tube(1, m3d); }
+        translate([+(pcbw2-2.5),-(pcbh2-2.5),-(cased2-3.4)]) { screw_tube(1, m3d); }
+        translate([-(pcbw2-2.5),+(pcbh2-2.5),-(cased2-3.4)]) { screw_tube(1, m3d); }
+        translate([+(pcbw2-2.5),+(pcbh2-2.5),-(cased2-3.4)]) { screw_tube(1, m3d); }
 
         // ridges for the matching groves on the bottom
         translate([-(casew2-wd),-5,cased2]) { rotate([0,+5,0]) { cube([wd,10,10], center=true); }}
