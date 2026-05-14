@@ -47,6 +47,7 @@ void setup() {
 
     capsense.begin();
 
+    leds.setFlash(knobs.getClipped()); // connected via pointer
     leds.setBrightness(0.05);
     ui.begin();
     dbg.printf("Setup done: %u ms\n", millis()-ts0);
@@ -59,6 +60,7 @@ void loop() {
     static unsigned long tk = 0;
     if (m - tk > 20) {
         knobs.tick();
+        leds.setColors(); // apply flashing effect on clipping
         tk = m;
     }
 

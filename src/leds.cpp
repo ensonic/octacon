@@ -53,13 +53,17 @@ void Leds::setPattern(unsigned pattern) {
     setColors();
 }
 
+void Leds::setFlash(bool* flash) {
+    this->flash = flash;
+}
+
 void Leds::setColors() {
     uint16_t bwci = 0;
     HslColor *colors = patterns[pattern];
 
     for (uint16_t i=0; i<npb1->PixelCount(); i++) {
         auto hslc = colors[bwci];
-        hslc.L = brightness;
+        hslc.L = brightness * (flash ? (flash[i] ? 2.5 : 1.0)  : 1.0);
         npb1->SetPixelColor(i, hslc);
         bwci++;
     }
@@ -67,7 +71,7 @@ void Leds::setColors() {
     if (npb2 == nullptr) return;
     for (uint16_t i=0; i<npb2->PixelCount(); i++) {
         auto hslc = colors[bwci];
-        hslc.L = brightness;
+        hslc.L = brightness * (flash ? (flash[(numParams-1)-i] ? 2.5 : 1.0)  : 1.0);;
         npb2->SetPixelColor(i, hslc);
         bwci++;
     }

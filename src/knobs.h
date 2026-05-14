@@ -22,6 +22,7 @@ public:
     void setValue(int val);
     void setValue(unsigned ix, int val);
     int getValue(unsigned ix);
+    bool* getClipped() { return clipped; }
 
     void attachValueCallback(valueCallback_t callback);
     void attachButtonCallback(buttonCallback_t callback);
@@ -36,6 +37,7 @@ private:
     int threshold = 14;
     int values[numParams];
     int buttons[numParams];
+    bool clipped[numParams];
     // ignore value changes when we turn the know to prevent jumps
     unsigned long lastTs[numParams] = {0,};
     // index mapping

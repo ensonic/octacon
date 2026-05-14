@@ -20,17 +20,21 @@ class Leds {
       Leds(LedStripType *npb1, LedStripType *npb2=nullptr);
 
       void begin();
-      // brightness from 0.0 to 1.0
+      // brightness boost per led
+      void setFlash(bool* flash);
+      // brightness from 0.0 to 1.0, will call setColors()
       void setBrightness(float brightness);
-      // select one of the built-in (color) patterns
+      // select one of the built-in (color) patterns, will call setColors()
       void setPattern(unsigned pattern);
+      // update colors
+      void setColors();
 
     private:
         LedStripType *npb1, *npb2;
+        bool* flash = nullptr;
         unsigned pattern = 0;
         float brightness = 0.05;
 
-        void setColors();
 };
 
 #endif // SRC_LEDS_H

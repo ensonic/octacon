@@ -60,9 +60,13 @@ void Knobs::tick(void) {
             if ( v + delta > maxV) {
                 //dbg.printf("clip upper: %d + %d\n", v, delta);
                 delta = maxV - values[i];
+                clipped[i] = !clipped[i];
             } else if (v + delta < minV) {
                 //dbg.printf("clip lower: %d + %d\n", v, delta);
                 delta = minV - values[i];
+                clipped[i] = !clipped[i];
+            } else {
+                clipped[i] = false;
             }
             if (abs(delta) > 0) {
                 v += delta;
@@ -74,6 +78,8 @@ void Knobs::tick(void) {
                 } */
             }
             values[i] = v;
+        } else {
+            clipped[i] = false;
         }
  
         auto button = btn->read();
