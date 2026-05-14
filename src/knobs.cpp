@@ -33,8 +33,6 @@ void Knobs::tick(void) {
     for (unsigned i = 0; i < numParams; i++) {
         // it is enough to drive one multiplexer address, as we use the same 
         // S{0,1,2} pins for all 3 multiplexers
-        /*
-        */
         vala->channel(kmap[i]);
         delayMicroseconds(1); // let  ADC settle
 
