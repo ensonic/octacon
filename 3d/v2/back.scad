@@ -6,6 +6,14 @@
 wd=2.0;
 wd2=wd/2.0;
 
+// corner radius
+corr=3;
+cord=corr*2;
+coff=corr/2;
+
+// m3 screw hole diameter
+m3d=3.2; // extra size to cover 3d print thickness
+
 // case size
 casew=160.0 + (2 * wd);
 casew2=casew/2.0;
@@ -18,6 +26,13 @@ caseh2=caseh/2.0;
 cased=16;
 cased2=cased/2.0;
 
+// number of line segments for circles
+$fn=25; // [0:1:50]
+
+// might be overridden by the Makefile to generate partial object
+test=false;
+
+/* [PCB size] */
 // pcb width
 pcbw=150.0;
 pcbw2=pcbw/2.0;
@@ -25,19 +40,6 @@ pcbw2=pcbw/2.0;
 pcbh=100.0;
 pcbh2=pcbh/2.0;
 
-// corner radius
-corr=3;
-cord=corr*2;
-coff=corr/2;
-
-// m3 screw hole diameter
-m3d=3.2; // extra size to cover 3d print thickness
-
-// number of line segments for circles
-$fn=25; // [0:1:50]
-
-// might be overridden by the Makefile to generate partial object
-test=false;
 if (test==true) {
     echo("TEST MODE ACTIVE", test);
 }

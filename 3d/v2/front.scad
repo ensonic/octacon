@@ -1,10 +1,22 @@
-// octacon frontpanel
+// octacon top case
 // openscad -o front.stl front.scad
 // f3d front.stl
 
 // wall thickness
 wd=2.0;
 wd2=wd/2.0;
+
+// corner radius
+corr=3;
+cord=corr*2;
+coff=corr/2;
+
+// m3 screw hole diameter
+m3d=3.2; // extra size to cover 3d print thickness
+m3r=m3d/2;
+m3sd=.5+m3r;
+// m4 insert hole diameter
+m4d=4.5;
 
 // case size
 casew=160.0 + (2 * wd);
@@ -18,6 +30,13 @@ caseh2=caseh/2.0;
 cased=24;
 cased2=cased/2.0;
 
+// number of line segments for circles
+$fn=25; // [0:1:50]
+
+// might be overridden by the Makefile to generate partial object
+test=false;
+
+/* [PCB size] */
 // pcb width
 pcbw=150.0;
 pcbw2=pcbw/2.0;
@@ -26,6 +45,7 @@ pcbw4=pcbw/4.0;
 pcbh=100.0;
 pcbh2=pcbh/2.0;
 
+/* [Displays] */
 // display box width
 dw=62.5;
 dw2=dw/2.0;
@@ -43,11 +63,9 @@ dbh2=dbh/2.0;
 // dbh-dh = 3.5 : 3mm top, 0.5 mm bottom 
 dho=-(3.0/2.0);
 
-// led/pot positions on pcb
-lppx1=17.5;
-lppx2=52.5;
+/* [Potentiometers] */
+// y-position on pcb
 ppy=15.35;
-
 // alpha dual wiper potentiometers width
 ew=14.4;
 // alpha dual wiper potentiometers height1
@@ -58,9 +76,10 @@ eh=eh1+eh2;
 eho=eh1-(eh/2.0); // shaft offset to center
 // shaft radius
 er=3.7;
-// was 31.8, is now 34,65
+// pot middle
 em=pcbh2-ppy;
 
+/* [LEDs] */
 // led hole width
 lw=14;
 // led hole height
@@ -75,25 +94,13 @@ lbh2=lbh/2.0;
 // led box y-gap
 lbg2=2;
 
-// corner radius
-corr=3;
-cord=corr*2;
-coff=corr/2;
-
-// m3 screw hole diameter
-m3d=3.2; // extra size to cover 3d print thickness
-m3r=m3d/2;
-m3sd=.5+m3r;
-// m4 insert hole diameter
-m4d=4.5;
+// 1st x-position on pcb
+lppx1=17.5;
+// 2nd x-position on pcb
+lppx2=52.5;
 
 // threaded inserts: outer diameter 5mm, depth 4mm
 
-// number of line segments for circles
-$fn=25; // [0:1:50]
-
-// might be overridden by the Makefile to generate partial object
-test=false;
 if (test==true) {
     echo("TEST MODE ACTIVE", test);
 }
