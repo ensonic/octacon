@@ -63,6 +63,25 @@ dbh2=dbh/2.0;
 // dbh-dh = 3.5 : 3mm top, 0.5 mm bottom 
 dho=-(3.0/2.0);
 
+/* [LEDs + Pots] */
+// led & pots box width
+lpw=35;
+lppx1=lpw/2.0;
+lppx2=lpw+lppx1;
+
+/* [LEDs] */
+// led hole width
+lw=14;
+// led hole height
+lh=4;
+// led box middle: pcb 2.2 mm space + 4 mm led hole
+lm=46; // we need to cover 6mm from the top of the led&pots pcb
+// led box height
+lbh=12.0; // with 13, we had only 7mm to the surface,  with 12.5 we have ~1 mm gap between pot & pcb
+lbh2=lbh/2.0;
+// led box y-gap
+lbg2=2;
+
 /* [Potentiometers] */
 // y-position on pcb
 ppy=15.35;
@@ -78,26 +97,6 @@ eho=eh1-(eh/2.0); // shaft offset to center
 er=3.7;
 // pot middle
 em=pcbh2-ppy;
-
-/* [LEDs] */
-// led hole width
-lw=14;
-// led hole height
-lh=4;
-// led box middle: pcb 2.2 mm space + 4 mm led hole
-lm=46; // we need to cover 6mm from the top of the led&pots pcb
-// led box height
-// with 13, we had only 7mm to the surface
-// with 12.5 we have ~1 mm gap between pot & pcb
-lbh=12.0;
-lbh2=lbh/2.0;
-// led box y-gap
-lbg2=2;
-
-// 1st x-position on pcb
-lppx1=17.5;
-// 2nd x-position on pcb
-lppx2=52.5;
 
 // threaded inserts: outer diameter 5mm, depth 4mm
 
