@@ -2,12 +2,6 @@
 // openscad -o back.stl back.scad
 // f3d back.stl
 
-// might be overridden by the Makefile to generate partial object
-test=false;
-if (test==true) {
-    echo("TEST MODE ACTIVE", test);
-}
-
 // wall thickness
 wd=2.0;
 wd2=wd/2.0;
@@ -15,30 +9,38 @@ wd2=wd/2.0;
 // case size
 casew=160.0 + (2 * wd);
 casew2=casew/2.0;
-casehs=0.8; // leave some space to make the pcb fit
+// case height space: leave some space to make the pcb fit
+casehs=0.8;
 caseh=100.0 + (2 * wd) + casehs; 
 caseh2=caseh/2.0;
-// 20 mm screw - 4mm for inserts on the other side
+// case depth: 20 mm screw - 4mm for inserts on the other side
 // 16 mm is enough to hold the base pcb with the pico-2
-cased=20-4;
+cased=16;
 cased2=cased/2.0;
 
-// pcb size
+// pcb width
 pcbw=150.0;
 pcbw2=pcbw/2.0;
+// pcb height
 pcbh=100.0;
 pcbh2=pcbh/2.0;
 
-// corners
+// corner radius
 corr=3;
 cord=corr*2;
 coff=corr/2;
 
-// m3 screw holes
+// m3 screw hole diameter
 m3d=3.2; // extra size to cover 3d print thickness
 
-// make it smooth
-$fn=25;
+// number of line segments for circles
+$fn=25; // [0:1:50]
+
+// might be overridden by the Makefile to generate partial object
+test=false;
+if (test==true) {
+    echo("TEST MODE ACTIVE", test);
+}
 
 difference() {
     union() {

@@ -1,5 +1,4 @@
 // octacon led diffusor
-// alias openscad=~/Applications/OpenSCAD-2021.01-x86_64.AppImage
 // openscad -o led.stl led.scad
 // f3d led.stl
 //
@@ -12,8 +11,9 @@
 // wall thickness
 wd=2.0;
 
-// leds
+// led width
 lw=14;
+// led height
 lh=4;
 
 union() {
