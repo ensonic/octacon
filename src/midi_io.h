@@ -7,13 +7,6 @@
 #include <MIDI.h>
 #include <config.h>
 
-// 14-bit MIDI uses two midi CC for one control. The standard is to have CC 0-31
-// send the MSB (Most Significant Bit) and CC 32-63 send the LSB (Least
-// Significant Bit).
-const uint8_t CC_MSB_ValueBase = 9;
-const uint8_t CC_LSB_ValueBase = 9 + 32;
-const uint8_t CC_ButtonBase = 9 + 8;
-
 enum class SysExCmd : byte {
     ParamName,      // receive parameter names
     PrettyValue,    // receive human readable parameter values

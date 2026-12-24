@@ -89,9 +89,14 @@ void UI::setValue(unsigned ix, unsigned value) {
 void UI::enableExtInfo(bool enable) {
     extInfo = enable;
     if (!extInfo) {
-        const String ixstr[] = {"1", "2", "3", "4", "5", "6", "7", "8"};
-        for (unsigned i=0; i<numParams; i++) {
-            p[i].name = String("Param ") + ixstr[i];
+        char buf[16];
+        for (unsigned i = 0; i < numParams; i++) {
+#ifdef CTRL_HIRES
+            snprintf(buf, sizeof(buf), "MidiCC %u,%u", CC_MSB_ValueBase + i, CC_LSB_ValueBase + i);
+#else
+            snprintf(buf, sizeof(buf), "MidiCC %u", CC_MSB_ValueBase + i);
+#endif
+            p[i].name = String(buf);
         }
     }
     draw(0);
