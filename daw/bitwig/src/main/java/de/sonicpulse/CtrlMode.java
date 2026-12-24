@@ -95,7 +95,7 @@ public class CtrlMode extends Mode {
 
     @Override
     public void handleValue(int ix, int data1, int data2) {
-        remoteControlCursor.getParameter(ix).value().set(values[ix] / 16384.0);
+        remoteControlCursor.getParameter(ix).value().set(values[ix], 16384);
     }
 
     @Override

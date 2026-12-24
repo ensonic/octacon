@@ -205,7 +205,7 @@ public class NavMode extends Mode {
                 }
                 break;
             case LastPar:
-                lastParam.set(values[ix] / 16384.0);
+                lastParam.value().set(values[ix], 16384);
                 break;
             case Device:
                 if (deviceSize <= 0) {
