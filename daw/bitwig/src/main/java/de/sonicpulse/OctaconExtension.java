@@ -4,7 +4,6 @@ import com.bitwig.extension.controller.api.ControllerHost;
 import com.bitwig.extension.controller.api.MidiOut;
 
 import java.util.ArrayDeque;
-import java.util.NoSuchElementException;
 
 import com.bitwig.extension.api.util.midi.ShortMidiMessage;
 import com.bitwig.extension.callback.ShortMidiMessageReceivedCallback;
@@ -26,6 +25,7 @@ public class OctaconExtension extends ControllerExtension {
 
     private Mode[] modes = new Mode[2];
     private int mode = 0;
+    private boolean running = false;
 
     private ControllerHost host;
     private MidiOut outPort;
@@ -55,6 +55,7 @@ public class OctaconExtension extends ControllerExtension {
 
         // rate limit sending the pretty values, when using automation this can
         // otherwise overload the controller
+        running = true;
         host.scheduleTask(queueDisplayValueChanges, SYSEX_RATE);
         modes[mode].activate();
 
@@ -63,25 +64,20 @@ public class OctaconExtension extends ControllerExtension {
 
     @Override
     public void exit() {
+        running = false;
         outPort.sendSysex(SYSEX_BYE);
     }
 
     @Override
     public void flush() {
-        try {
-            while (true) {
-                ShortMidiMessage m = midiCC.remove();
-                outPort.sendMidi(m.getStatusByte(), m.getData1(), m.getData2());
-            }
-        } catch (NoSuchElementException e) {
-        } // queue empty
-        try {
-            while (true) {
-                String m = midiSysEx.remove();
-                outPort.sendSysex(SYSEX_BEGIN + m + SYSEX_END);
-            }
-        } catch (NoSuchElementException e) {
-        } // queue empty
+        while (!midiCC.isEmpty()) {
+            ShortMidiMessage m = midiCC.remove();
+            outPort.sendMidi(m.getStatusByte(), m.getData1(), m.getData2());
+        }
+        while (!midiSysEx.isEmpty()) {
+            String m = midiSysEx.remove();
+            outPort.sendSysex(SYSEX_BEGIN + m + SYSEX_END);
+        }
     }
 
     public void changeMode() {
@@ -93,10 +89,16 @@ public class OctaconExtension extends ControllerExtension {
     public void sendMidiCC(ShortMidiMessage m1, ShortMidiMessage m2) {
         midiCC.add(m1);
         midiCC.add(m2);
+        if (host != null) {
+            host.requestFlush();
+        }
     }
 
     public void sendMidiSysEx(String data) {
         midiSysEx.add(data);
+        if (host != null) {
+            host.requestFlush();
+        }
     }
 
     public String toHexString(String s) {
@@ -120,6 +122,9 @@ public class OctaconExtension extends ControllerExtension {
     private class QueueDisplayValueChanges implements Runnable {
         @Override
         public void run() {
+            if (!running) {
+                return;
+            }
             modes[mode].handlePrettyValues();
             host.scheduleTask(queueDisplayValueChanges, SYSEX_RATE);
         }

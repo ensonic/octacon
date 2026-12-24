@@ -48,6 +48,7 @@ public class Mode {
             sendParamTicks(i);
             sendParamFlags(i);
         }
+        handlePrettyValues();
         updateInfoString();
     }
 
