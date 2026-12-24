@@ -30,10 +30,9 @@ static void buttonCB(unsigned int ix, int state) {
 void setup() {
     unsigned long ts0 = millis();
     leds.begin(); // call early to reset to black
-    mio.init(); // call early to ensure usb-id is set
-
     dbg.init();
     dbg.println("Setup start");
+    mio.init(); // call early to ensure usb-id is set
 
     pinMode(LED_BUILTIN, OUTPUT);
 
@@ -50,7 +49,7 @@ void setup() {
     leds.setFlash(knobs.getClipped()); // connected via pointer
     leds.setBrightness(0.05);
     ui.begin();
-    dbg.printf("Setup done: %u ms\n", millis()-ts0);
+    dbg.printf("Setup done: %lu ms\n", millis()-ts0);
 }
 
 // run midi at full speed

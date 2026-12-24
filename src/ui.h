@@ -40,14 +40,14 @@ public:
     void enableExtInfo(bool enable);
     void setInfo(const char *str, unsigned len);
     void setTicks(unsigned ix, unsigned ticks);
-    void setFlags(unsigned ix, unsigned ticks);
+    void setFlags(unsigned ix, unsigned flags);
 
 private:
     U8G2 *d1, *d2;
     static const unsigned numParams = 8;
     bool extInfo = false;
     UIParam p[numParams] = { {"","",0, 0}, };
-    char info1[50],info2[50]; // info text in the middle, ~26 chars per display
+    char info1[50] = {0}, info2[50] = {0}; // info text in the middle, ~26 chars per display
     
     void initPage(U8G2 *d);
     void drawPage(U8G2 *d, UIParam &p0, UIParam &p1, UIParam &p2, UIParam &p3, char *str);

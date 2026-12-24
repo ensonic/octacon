@@ -15,16 +15,18 @@ void UI::init(void) {
     // we could report via sysex, but also trigger by holding buttons
     // If we feel crazy, we can also embed a pong game :)
     const char *logo = "OCTACON";
-    auto w = d1->getStrWidth(logo);
-    auto x = 64 - w; // we print with double size
+    if (d1) {
+        auto w = d1->getStrWidth(logo);
+        auto x = 64 - w; // we print with double size
 
-    d1->clearBuffer();
-    d1->drawStrX2(x,32+8, logo);
-    d1->updateDisplay(); // display refresh: 3043 µs
-    if(d2) {
-        d2->clearBuffer();
-        d2->drawStrX2(x,32+8, logo);
-        d2->updateDisplay();
+        d1->clearBuffer();
+        d1->drawStrX2(x, 32 + 8, logo);
+        d1->updateDisplay(); // display refresh: 3043 µs
+        if (d2) {
+            d2->clearBuffer();
+            d2->drawStrX2(x, 32 + 8, logo);
+            d2->updateDisplay();
+        }
     }
     delay(100);
 }
@@ -210,11 +212,11 @@ void UI::drawParam(U8G2 *d, unsigned x, unsigned by, unsigned ly, UIParam &p) {
             }
         }
     }
-    // draw automation hint
+    // draw automation hint (frame right edge is x + 62)
     if (p.flags & 0x01) {
         d->setDrawColor(0);
-        d->drawTriangle(x + 58, by, x + 63, by, x + 63, by + 5);
+        d->drawTriangle(x + 57, by, x + 62, by, x + 62, by + 5);
         d->setDrawColor(1);
-        d->drawLine(x + 57, by, x + 63, by + 6);
+        d->drawLine(x + 56, by, x + 62, by + 6);
     }
 }

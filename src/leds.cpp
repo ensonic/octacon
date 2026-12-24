@@ -69,7 +69,8 @@ void Leds::setColors() {
 
     for (uint16_t i=0; i<npb1->PixelCount(); i++) {
         auto hslc = colors[bwci];
-        hslc.L = clampUnit(brightness * (flash ? (flash[i] ? 2.5f : 1.0f) : 1.0f));
+        unsigned fix = (i < 4) ? i : (numParams - 1) - (i - 4);
+        hslc.L = clampUnit(brightness * (flash ? (flash[fix] ? 2.5f : 1.0f) : 1.0f));
         npb1->SetPixelColor(i, hslc);
         bwci++;
     }
