@@ -37,8 +37,16 @@ void UI::begin() {
 
 void UI::draw(unsigned ix) {
     if (!extInfo) {
+        char buf[8];
         for (unsigned i=0; i<numParams; i++) {
-            p[i].prettyvalue = String(u8x8_u16toa(p[i].value, UI_DIGITS));
+#ifdef CTRL_HIRES
+            unsigned tenths = (p[i].value * 1000UL + VAL_MAX / 2) / VAL_MAX;
+            snprintf(buf, sizeof(buf), "%u.%u%%", tenths / 10, tenths % 10);
+#else
+            unsigned pct = (p[i].value * 100UL + VAL_MAX / 2) / VAL_MAX;
+            snprintf(buf, sizeof(buf), "%u%%", pct);
+#endif
+            p[i].prettyvalue = String(buf);
         }
     }
     if (!(ix & 2)) {
