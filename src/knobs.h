@@ -37,9 +37,9 @@ private:
     float scale = 0.0f;
     // ignore changes less than this in the adc range
     int threshold = 14;
-    int values[numParams];
-    int buttons[numParams];
-    bool clipped[numParams];
+    int values[numParams] = {0,};
+    int buttons[numParams] = {0,};
+    bool clipped[numParams] = {false,};
     // ignore value changes when we turn the know to prevent jumps
     unsigned long lastTs[numParams] = {0,};
     // index mapping

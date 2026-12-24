@@ -17,6 +17,7 @@ private:
     int hist[size] = {0,};
     int accu = 0;
     int ix = 0;
+    bool initialized = false;
 };
 
 #endif // SRC_MAVG_H

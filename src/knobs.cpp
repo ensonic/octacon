@@ -26,7 +26,17 @@ Knobs::Knobs(admux::Mux *vala,admux::Mux *valb, admux::Mux *btn, int8_t *kmap) :
 
 void Knobs::begin(void) {
     analogReadResolution(12);
-    tick();
+    for (unsigned i = 0; i < numParams; i++) {
+        vala->channel(kmap[i]);
+        delayMicroseconds(1); // let ADC settle
+        auto va = mavgA[i].update(vala->read());
+        auto vb = mavgB[i].update(valb->read());
+        float vaf = (float)(va - ADC_50_PCT) / (float)ADC_50_PCT;
+        float vbf = (float)(vb - ADC_50_PCT) / (float)ADC_50_PCT;
+        pots[i].update(vaf, vbf);
+        buttons[i] = btn->read();
+        clipped[i] = false;
+    }
 }
 
 void Knobs::tick(void) {

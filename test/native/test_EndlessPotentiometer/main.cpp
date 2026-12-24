@@ -85,8 +85,15 @@ void test_jitter_at_wrap() {
     TEST_ASSERT_EQUAL_FLOAT(0.0f, d2);
 }
 
+void test_first_update_returns_zero() {
+    EndlessPotentiometer p;
+    float d = p.update(MID_ADC_VALUE, MAX_ADC_VALUE);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, d);
+}
+
 int main(int argc, char **argv) {
     UNITY_BEGIN();
+    RUN_TEST(test_first_update_returns_zero);
     RUN_TEST(test_no_movement);
     RUN_TEST(test_move_ccw);
     RUN_TEST(test_move_cw);
