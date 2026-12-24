@@ -47,10 +47,51 @@ void test_move_cw() {
     TEST_ASSERT_GREATER_THAN_FLOAT(v1, v2); // v2 > v1
 }
 
+void test_wrap_cw() {
+    EndlessPotentiometer p;
+    // just before 360° -> 0° wrap (va = -1, vb < 0 -> value close to 1.0)
+    p.update(MIN_ADC_VALUE, -0.05f);
+    // cross wrap boundary CW (va = -1, vb > 0 -> value close to 0.0)
+    float d = p.update(MIN_ADC_VALUE, 0.05f);
+    TEST_ASSERT_GREATER_THAN_FLOAT(0.0f, d);
+    TEST_ASSERT_LESS_THAN_FLOAT(0.05f, d);
+}
+
+void test_wrap_ccw() {
+    EndlessPotentiometer p;
+    // just after 0° wrap (va = -1, vb > 0 -> value close to 0.0)
+    p.update(MIN_ADC_VALUE, 0.05f);
+    // cross wrap boundary CCW (va = -1, vb < 0 -> value close to 1.0)
+    float d = p.update(MIN_ADC_VALUE, -0.05f);
+    TEST_ASSERT_LESS_THAN_FLOAT(0.0f, d);
+    TEST_ASSERT_GREATER_THAN_FLOAT(-0.05f, d);
+}
+
+void test_jitter_at_wrap() {
+    EndlessPotentiometer p;
+    // position just below 1.0 (before enabling threshold)
+    p.update(MIN_ADC_VALUE, -0.01f);
+    p.threshold = 0.01f;
+    // small CW oscillation across wrap boundary (~0.003 of a full turn < 0.01)
+    float d1 = p.update(MIN_ADC_VALUE, 0.01f);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, d1);
+
+    // position just above 0.0 (before enabling threshold)
+    EndlessPotentiometer p2;
+    p2.update(MIN_ADC_VALUE, 0.01f);
+    p2.threshold = 0.01f;
+    // small CCW oscillation across wrap boundary (~0.003 of a full turn < 0.01)
+    float d2 = p2.update(MIN_ADC_VALUE, -0.01f);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, d2);
+}
+
 int main(int argc, char **argv) {
     UNITY_BEGIN();
     RUN_TEST(test_no_movement);
     RUN_TEST(test_move_ccw);
     RUN_TEST(test_move_cw);
+    RUN_TEST(test_wrap_cw);
+    RUN_TEST(test_wrap_ccw);
+    RUN_TEST(test_jitter_at_wrap);
     UNITY_END();
 }
