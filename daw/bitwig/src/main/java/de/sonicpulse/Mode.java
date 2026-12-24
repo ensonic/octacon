@@ -9,6 +9,9 @@ public class Mode {
     static final int CC_ButtonBase = 9 + 8;
     // flag constants
     static final int Flag_HasAutomation = 1 << 0;
+    // keep SysEx payloads well below Arduino MIDI Library's 128-byte buffer
+    static final int MaxSysExStrLen = 100;
+    static final int MaxDisplayTicks = 63;
 
     protected int ledPattern = 0;
     protected int[] values = new int[NumControls];
@@ -90,8 +93,28 @@ public class Mode {
                 continue;
             }
             dv[1] = dv[0];
-            String hexValue = ext.toHexString(dv[1].replaceAll("[^\\x00-\\x7F]", "").trim());
-            ext.sendMidiSysEx(String.format("01 %02x %02x %s", ix, dv[1].length(), hexValue));
+            sendSysExString(String.format("01 %02x", ix), dv[1]);
+        }
+    }
+
+    private static String sanitizeSysExString(String s) {
+        if (s == null) {
+            return "";
+        }
+        // keep printable 7-bit ASCII only (0x20..0x7E)
+        String clean = s.replaceAll("[^\\x20-\\x7E]", "").trim();
+        if (clean.length() > MaxSysExStrLen) {
+            clean = clean.substring(0, MaxSysExStrLen);
+        }
+        return clean;
+    }
+
+    private void sendSysExString(String prefix, String value) {
+        String clean = sanitizeSysExString(value);
+        if (clean.isEmpty()) {
+            ext.sendMidiSysEx(String.format("%s 00", prefix));
+        } else {
+            ext.sendMidiSysEx(String.format("%s %02x %s", prefix, clean.length(), ext.toHexString(clean)));
         }
     }
 
@@ -104,8 +127,7 @@ public class Mode {
 
     protected void sendParamName(int ix) {
         if (!active) return;
-        String hexValue = ext.toHexString(names[ix].replaceAll("[^\\x00-\\x7F]", "").trim());
-        ext.sendMidiSysEx(String.format("00 %02x %02x %s", ix, names[ix].length(), hexValue));
+        sendSysExString(String.format("00 %02x", ix), names[ix]);
     }
 
     protected void sendParamDisplayValue(int ix) {
@@ -116,22 +138,26 @@ public class Mode {
 
     protected void sendParamTicks(int ix) {
         if (!active) return;
-        ext.sendMidiSysEx(String.format("05 %02x %02x", ix, ticks[ix]));
+        int t = ticks[ix];
+        // SysEx bytes must be 7-bit, and the 63px OLED bar only draws ticks <= 63
+        if (t < 0 || t > MaxDisplayTicks) {
+            t = 0;
+        }
+        ext.sendMidiSysEx(String.format("05 %02x %02x", ix, t));
     }
 
     protected void sendParamFlags(int ix) {
         if (!active) return;
-        ext.sendMidiSysEx(String.format("06 %02x %02x", ix, flags[ix]));
+        ext.sendMidiSysEx(String.format("06 %02x %02x", ix, flags[ix] & 0x7F));
     }
 
     protected void sendLedPattern() {
         // toggle led-color on device
-        ext.sendMidiSysEx(String.format("03 %02x ", ledPattern));
+        ext.sendMidiSysEx(String.format("03 %02x", ledPattern & 0x7F));
     }
 
     protected void sendInfoString(String value) {
         if (!active) return;
-        String hexValue = ext.toHexString(value.replaceAll("[^\\x00-\\x7F]", "").trim());
-        ext.sendMidiSysEx(String.format("04 %02x %s", value.length(), hexValue));
+        sendSysExString("04", value);
     }
 }

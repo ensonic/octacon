@@ -100,11 +100,14 @@ public class OctaconExtension extends ControllerExtension {
     }
 
     public String toHexString(String s) {
-        String h = "";
+        StringBuilder sb = new StringBuilder(s.length() * 3);
         for (int i = 0; i < s.length(); i++) {
-            h += String.format("%02x ", (byte) s.charAt(i));
+            if (i > 0) {
+                sb.append(' ');
+            }
+            sb.append(String.format("%02x", s.charAt(i) & 0x7F));
         }
-        return h.trim();
+        return sb.toString();
     }
 
     private void onMidi0(ShortMidiMessage msg) {
