@@ -39,7 +39,7 @@ void setup() {
     ui.init();
 
     knobs.setLimits(0,VAL_MAX);
-    knobs.setValue(VAL_MAX/2);
+    knobs.setValue(0);
     knobs.attachButtonCallback(buttonCB);
     knobs.attachValueCallback(valueCB);
     knobs.begin();
