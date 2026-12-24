@@ -54,7 +54,7 @@ void Knobs::tick(void) {
         float vaf = (float)(va-ADC_50_PCT)/(float)ADC_50_PCT;
         float vbf = (float)(vb-ADC_50_PCT)/(float)ADC_50_PCT;
         int delta = scale * pots[i].update(vaf, vbf);
-        if (vcb && abs(delta) > 0) {
+        if (active && vcb && abs(delta) > 0) {
             lastTs[i] = millis();
             int v=values[i];
             if ( v + delta > maxV) {
@@ -83,9 +83,11 @@ void Knobs::tick(void) {
         }
  
         auto button = btn->read();
-        if (bcb && button != buttons[i]) {
+        if (button != buttons[i]) {
             buttons[i] = button;
-            bcb(i, button);
+            if (active && bcb) {
+                bcb(i, button);
+            }
             /* DEBUG
             if (button == 0) {
                 vami=vbmi=ADC_100_PCT;
@@ -94,6 +96,15 @@ void Knobs::tick(void) {
             } */
         }
     }    
+}
+
+void Knobs::setActive(bool active) {
+    this->active = active;
+    if (!active) {
+        for (unsigned i = 0; i < numParams; i++) {
+            clipped[i] = false;
+        }
+    }
 }
 
 void Knobs::setLimits(int mi, int ma) {

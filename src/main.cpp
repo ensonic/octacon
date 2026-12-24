@@ -90,6 +90,7 @@ void loop() {
             touch_wait = 250;
             dbg.printf("CapSensor: touch    : %lu µs\n", csv);
             active = !active;
+            knobs.setActive(active);
             leds.setBrightness(active ? 0.3 : 0.05);
         } else if (touched && csv < 750) {
             touched = false;

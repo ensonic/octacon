@@ -18,6 +18,7 @@ public:
     void begin(void);
     void tick(void);
 
+    void setActive(bool active);
     void setLimits(int mi, int ma);
     void setValue(int val);
     bool setValue(unsigned ix, int val);
@@ -29,10 +30,11 @@ public:
 
 private:
     admux::Mux *vala,*valb, *btn;
-    buttonCallback_t bcb;
-    valueCallback_t vcb;
-    int minV,maxV;
-    float scale;
+    buttonCallback_t bcb = nullptr;
+    valueCallback_t vcb = nullptr;
+    bool active = false;
+    int minV = 0, maxV = 0;
+    float scale = 0.0f;
     // ignore changes less than this in the adc range
     int threshold = 14;
     int values[numParams];
