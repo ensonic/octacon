@@ -37,8 +37,8 @@ UI ui(&oled1, &oled2);
 // USB MIDI object
 MidiIO mio;
 
-// will read 4 values, don't ignore any (0.0) and calculate average
-FastCapacitiveSensor capsense(D2, A2, 4, 10, 0.0);
+// will read 4 values, don't ignore any (0.0) and calculate average (12-bit ADC)
+FastCapacitiveSensor capsense(D2, A2, 4, 10, 0.0, 12);
 
 // Debugging (disable by passing a nullptr)
 Debug dbg(D5, D4,115200UL, &Serial2);

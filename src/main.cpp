@@ -85,13 +85,13 @@ void loop() {
         // csv is the discharge time, if long, the sensor has been touched
         unsigned long csv = capsense.touch();
         //dbg.printf("CapSensor: %lf µs\n", csv);
-        if (!touched && csv > 1000) {
+        if (!touched && csv > 1500) {
             touched = true;
             touch_wait = 250;
             dbg.printf("CapSensor: touch    : %lu µs\n", csv);
             active = !active;
             leds.setBrightness(active ? 0.3 : 0.05);
-        } else if (touched && csv < 250) {
+        } else if (touched && csv < 750) {
             touched = false;
             touch_wait = 250;
             dbg.printf("CapSensor: released : %lu µs\n", csv);
