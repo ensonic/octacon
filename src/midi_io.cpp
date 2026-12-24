@@ -38,7 +38,7 @@ static void midiControlChangeCB(uint8_t channel, uint8_t cc, uint8_t value) {
 
 static void midiSysExParamName(byte *data, unsigned size) {
     // param-ix, length, data
-    if (size < 2) {
+    if (size < 2 || size < 2U + data[1]) {
         dbg.printf("sysexcmd-%u too short\n", SysExCmd::ParamName);
         return;
     }
@@ -47,7 +47,7 @@ static void midiSysExParamName(byte *data, unsigned size) {
 
 static void midiSysExPrettyValue(byte *data, unsigned size) {
     // param-ix, length, data
-    if (size < 2) {
+    if (size < 2 || size < 2U + data[1]) {
         dbg.printf("sysexcmd-%u too short\n", SysExCmd::PrettyValue);
         return;
     }
@@ -79,7 +79,7 @@ static void midiSysExLedPattern(byte *data, unsigned size) {
 
 static void midiSysExInfo(byte *data, unsigned size) {
     // length, data
-    if (size < 1) {
+    if (size < 1 || size < 1U + data[0]) {
         dbg.printf("sysexcmd-%u too short\n", SysExCmd::Info);
         return;
     }
@@ -98,7 +98,7 @@ static void midiSysExTicks(byte *data, unsigned size) {
 static void midiSysExFlags(byte *data, unsigned size) {
    // param-ix, value
    if (size < 2) {
-       dbg.printf("sysexcmd-%u too short\n", SysExCmd::Ticks);
+       dbg.printf("sysexcmd-%u too short\n", SysExCmd::Flags);
        return;
    }
    ui.setFlags(data[0], data[1]);
