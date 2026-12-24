@@ -103,9 +103,12 @@ The following commands are implemented:
 * 03: (recv) led pattern: `03 + <pattern>`
 * 04: (recv) info string: `04 + <len> + <text>`
 * 05: (recv) param ticks: `05 + <ix> <value>`
-* 06: (recv) param flags: `05 + <ix> <flags>`
+* 06: (recv) param flags: `06 + <ix> <flags>`
   * flags: bit field of:
     * 0: hasAutomation
+
+Standard MIDI Identity Request (`F0 7E 7F 06 01 F7`) is also supported and
+replies with `F0 7E 00 06 02 7D 01 00 <hw_lo> <hw_hi> <fw_maj> <fw_min> <fw_pat> 00 F7`.
 
 # Code
 

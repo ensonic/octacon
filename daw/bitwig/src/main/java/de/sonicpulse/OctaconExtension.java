@@ -1,7 +1,11 @@
 package de.sonicpulse;
 
 import com.bitwig.extension.controller.api.ControllerHost;
+import com.bitwig.extension.controller.api.MidiIn;
 import com.bitwig.extension.controller.api.MidiOut;
+import com.bitwig.extension.controller.api.Preferences;
+import com.bitwig.extension.controller.api.SettableStringValue;
+import com.bitwig.extension.controller.api.Setting;
 
 import java.util.ArrayDeque;
 
@@ -21,11 +25,19 @@ public class OctaconExtension extends ControllerExtension {
     // Daw-Mode (on/off)
     static final String SYSEX_HELLO = SYSEX_BEGIN + "02 01" + SYSEX_END;
     static final String SYSEX_BYE = SYSEX_BEGIN + "02 00" + SYSEX_END;
+    // Standard MIDI Universal Non-Real-Time Identity Request
+    static final String SYSEX_IDENTITY_REQ = "F0 7E 7F 06 01 F7";
     static final int SYSEX_RATE = 100;
 
     private Mode[] modes = new Mode[2];
     private int mode = 0;
     private boolean running = false;
+
+    private int hwVersion = 0;
+    private int fwMajor = 0;
+    private int fwMinor = 0;
+    private int fwPatch = 0;
+    private SettableStringValue deviceInfoSetting;
 
     private ControllerHost host;
     private MidiOut outPort;
@@ -44,14 +56,24 @@ public class OctaconExtension extends ControllerExtension {
         host = getHost();
         Logger.init(host);
 
-        outPort = host.getMidiOutPort(0);
-        outPort.sendSysex(SYSEX_HELLO);
+        Preferences prefs = host.getPreferences();
+        deviceInfoSetting = prefs.getStringSetting("Device", "Info", 24, "Not detected");
+        deviceInfoSetting.set("Not detected");
+        if (deviceInfoSetting instanceof Setting) {
+            ((Setting) deviceInfoSetting).disable();
+        }
 
         modes[0] = new CtrlMode(this, host);
         modes[1] = new NavMode(this, host);
 
-        // start receiving data
-        host.getMidiInPort(0).setMidiCallback((ShortMidiMessageReceivedCallback) msg -> onMidi0(msg));
+        // start receiving data before sending initial queries
+        MidiIn inPort = host.getMidiInPort(0);
+        inPort.setMidiCallback((ShortMidiMessageReceivedCallback) msg -> onMidi0(msg));
+        inPort.setSysexCallback(data -> onSysex0(data));
+
+        outPort = host.getMidiOutPort(0);
+        outPort.sendSysex(SYSEX_HELLO);
+        outPort.sendSysex(SYSEX_IDENTITY_REQ);
 
         // rate limit sending the pretty values, when using automation this can
         // otherwise overload the controller
@@ -112,11 +134,42 @@ public class OctaconExtension extends ControllerExtension {
         return sb.toString();
     }
 
+    public int getHardwareVersion() {
+        return hwVersion;
+    }
+
+    public boolean isFirmwareAtLeast(int major, int minor, int patch) {
+        if (fwMajor != major) return fwMajor > major;
+        if (fwMinor != minor) return fwMinor > minor;
+        return fwPatch >= patch;
+    }
+
     private void onMidi0(ShortMidiMessage msg) {
         if (!msg.isControlChange()) {
             return;
         }
         modes[mode].onMidi0(msg);
+    }
+
+    private void onSysex0(String data) {
+        if (data == null) {
+            return;
+        }
+        String hex = data.replaceAll("\\s+", "").toLowerCase();
+        // Standard MIDI Identity Reply:
+        // F0 7E <dev> 06 02 7D 01 00 <hw_lo> <hw_hi> <fw_maj> <fw_min> <fw_pat> <extra> F7
+        if (hex.length() == 30 && hex.startsWith("f07e") && hex.endsWith("f7")
+                && hex.substring(6, 16).equals("06027d0100")) {
+            int hwLo = Integer.parseInt(hex.substring(16, 18), 16);
+            int hwHi = Integer.parseInt(hex.substring(18, 20), 16);
+            hwVersion = hwLo | (hwHi << 7);
+            fwMajor = Integer.parseInt(hex.substring(20, 22), 16);
+            fwMinor = Integer.parseInt(hex.substring(22, 24), 16);
+            fwPatch = Integer.parseInt(hex.substring(24, 26), 16);
+            String info = String.format("HW v%d, FW v%d.%d.%d", hwVersion, fwMajor, fwMinor, fwPatch);
+            deviceInfoSetting.set(info);
+            Logger.log("Octacon detected: %s", info);
+        }
     }
 
     private class QueueDisplayValueChanges implements Runnable {
