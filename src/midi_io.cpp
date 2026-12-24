@@ -27,7 +27,7 @@ static void midiControlChangeCB(uint8_t channel, uint8_t cc, uint8_t value) {
         ix = cc - CC_LSB_ValueBase;
         v += knobs.getValue(ix);
     }
-else
+#else
     if (cc >=  CC_MSB_ValueBase && cc < CC_MSB_ValueBase + 8) {
         ix = cc - CC_MSB_ValueBase;
     }

@@ -14,7 +14,7 @@ const unsigned numParams = 8;
 // max control value
 #define VAL_MAX ((1<<14)-1)
 #else
-#define VAL_MAX=((1<<7)-1)
+#define VAL_MAX ((1<<7)-1)
 #endif
 
 #endif // SRC_CONFIG_H
