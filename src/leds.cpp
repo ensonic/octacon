@@ -40,10 +40,16 @@ void Leds::begin() {
     npb2->Begin();
 }
 
+static float clampUnit(float v) {
+    if (v < 0.0f) return 0.0f;
+    if (v > 1.0f) return 1.0f;
+    return v;
+}
+
 void Leds::setBrightness(float brightness) {
-    this->brightness = brightness;
+    this->brightness = clampUnit(brightness);
     setColors();
- }
+}
 
 void Leds::setPattern(unsigned pattern) {
     if (pattern >= num_patterns) {
@@ -63,7 +69,7 @@ void Leds::setColors() {
 
     for (uint16_t i=0; i<npb1->PixelCount(); i++) {
         auto hslc = colors[bwci];
-        hslc.L = brightness * (flash ? (flash[i] ? 2.5 : 1.0)  : 1.0);
+        hslc.L = clampUnit(brightness * (flash ? (flash[i] ? 2.5f : 1.0f) : 1.0f));
         npb1->SetPixelColor(i, hslc);
         bwci++;
     }
@@ -71,7 +77,7 @@ void Leds::setColors() {
     if (npb2 == nullptr) return;
     for (uint16_t i=0; i<npb2->PixelCount(); i++) {
         auto hslc = colors[bwci];
-        hslc.L = brightness * (flash ? (flash[(numParams-1)-i] ? 2.5 : 1.0)  : 1.0);;
+        hslc.L = clampUnit(brightness * (flash ? (flash[(numParams-1)-i] ? 2.5f : 1.0f) : 1.0f));
         npb2->SetPixelColor(i, hslc);
         bwci++;
     }
