@@ -29,7 +29,6 @@ public class CtrlMode extends Mode {
             final int ix = i;
             final RemoteControl param = remoteControlCursor.getParameter(i);
 
-            param.setIndication(true);
             param.value().addValueObserver(16384, (value) -> {
                 values[ix] = value;
                 sendParamValue(ix);
@@ -92,6 +91,24 @@ public class CtrlMode extends Mode {
             info.put("page", pageNames[pageIx]);
         }
         updateInfoString();
+    }
+
+    private void setIndications(boolean enabled) {
+        for (int i = 0; i < remoteControlCursor.getParameterCount(); i++) {
+            remoteControlCursor.getParameter(i).setIndication(enabled);
+        }
+    }
+
+    @Override
+    public void activate() {
+        setIndications(true);
+        super.activate();
+    }
+
+    @Override
+    public void deactivate() {
+        super.deactivate();
+        setIndications(false);
     }
 
     @Override
