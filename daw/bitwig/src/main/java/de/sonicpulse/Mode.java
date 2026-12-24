@@ -16,6 +16,7 @@ public class Mode {
     static final int MaxDisplayTicks = 63;
 
     protected int ledPattern = 0;
+    protected int[] msbValues = new int[NumControls];
     protected int[] values = new int[NumControls];
     protected int[] ticks = new int[NumControls];
     protected int[] flags = new int[NumControls]; // could use java.util.BitSet, but seems overkill
@@ -27,6 +28,7 @@ public class Mode {
     public Mode(OctaconExtension ext) {
         this.ext = ext;
         for (int i = 0; i < NumControls; i++) {
+            msbValues[i] = 0;
             values[i] = 0;
             ticks[i] = 0;
             flags[i] = 0;
@@ -55,21 +57,17 @@ public class Mode {
 
     public void onMidi0(ShortMidiMessage msg) {
         if (!active) return;
-        int ix = -1;
         int data1 = msg.getData1();
-        int data2 = msg.getData2();
+        int data2 = msg.getData2() & 0x7F;
         if (data1 >= CC_MSB_ValueBase && data1 < CC_MSB_ValueBase + NumControls) {
-            ix = data1 - CC_MSB_ValueBase;
-            values[ix] = data2 << 7;
+            int ix = data1 - CC_MSB_ValueBase;
+            msbValues[ix] = data2;
+        } else if (data1 >= CC_LSB_ValueBase && data1 < CC_LSB_ValueBase + NumControls) {
+            int ix = data1 - CC_LSB_ValueBase;
+            values[ix] = (msbValues[ix] << 7) | data2;
             handleValue(ix, data1, data2);
-        }
-        if (data1 >= CC_LSB_ValueBase && data1 < CC_LSB_ValueBase + NumControls) {
-            ix = data1 - CC_LSB_ValueBase;
-            values[ix] += data2;
-            handleValue(ix, data1, data2);
-        }
-        if (data1 >= CC_ButtonBase && data1 < CC_ButtonBase + NumControls) {
-            ix = data1 - CC_ButtonBase;
+        } else if (data1 >= CC_ButtonBase && data1 < CC_ButtonBase + NumControls) {
+            int ix = data1 - CC_ButtonBase;
             handleButton(ix, data1, data2);
         }
     }
@@ -121,6 +119,7 @@ public class Mode {
     }
 
     protected void sendParamValue(int ix) {
+        msbValues[ix] = values[ix] >> 7;
         if (!active) return;
         ext.sendMidiCC(
             new ShortMidiMessage(ShortMidiMessage.CONTROL_CHANGE, CC_MSB_ValueBase + ix, values[ix] >> 7),
