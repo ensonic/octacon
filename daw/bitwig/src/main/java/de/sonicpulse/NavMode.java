@@ -75,6 +75,14 @@ public class NavMode extends Mode {
             ticks[NavParam.LastPar.ix] = Math.max(0, value);
             sendParamTicks(NavParam.LastPar.ix);
         });
+        lastParam.hasAutomation().addValueObserver((value) -> {
+            if (value) {
+                flags[NavParam.LastPar.ix] |= Flag_HasAutomation;
+            } else {
+                flags[NavParam.LastPar.ix] &= ~Flag_HasAutomation;
+            }
+            sendParamFlags(NavParam.LastPar.ix);
+        });
 
         // active device that follows UI selection
         cursorTrack = host.createCursorTrack(0, 0);
@@ -101,18 +109,13 @@ public class NavMode extends Mode {
             if (trackIx < 0 || trackSize <= trackIx) {
                 return;
             }
-            values[NavParam.Track.ix] = (int)(trackIx * 16384.0 / trackSize);
+            values[NavParam.Track.ix] = indexToValue(trackIx, Math.min(trackSize, maxTracksPerBank));
             sendParamValue(NavParam.Track.ix);
         });
         cursorTrack.position().addValueObserver((value) -> {
             trackIx = value;
             Logger.log("Track(Ix): %d/%d", trackIx, trackSize);
-            if (trackSize <= 0 || trackIx < 0 || trackSize <= trackIx) {
-                values[NavParam.Track.ix] = 0;
-                sendParamValue(NavParam.Track.ix);
-                return;
-            }
-            values[NavParam.Track.ix] = (int)(trackIx * 16384.0 / trackSize);
+            values[NavParam.Track.ix] = indexToValue(trackIx, Math.min(trackSize, maxTracksPerBank));
             sendParamValue(NavParam.Track.ix);
         });
 
@@ -136,47 +139,56 @@ public class NavMode extends Mode {
             if (deviceIx < 0 || deviceSize <= deviceIx) {
                 return;
             }
-            values[NavParam.Device.ix] = (int)(deviceIx * 16384.0 / deviceSize);
+            values[NavParam.Device.ix] = indexToValue(deviceIx, Math.min(deviceSize, maxDevicesPerBank));
             sendParamValue(NavParam.Device.ix);
         });
         cursorDevice.position().addValueObserver((value) -> {
             deviceIx = value;
             Logger.log("Device(Ix): %d/%d", deviceIx, deviceSize);
-            if (deviceSize <= 0 || deviceIx < 0 || deviceSize <= deviceIx) {
-                values[NavParam.Device.ix] = 0;
-                sendParamValue(NavParam.Device.ix);
-                return;
-            }
-            values[NavParam.Device.ix] = (int)(deviceIx * 16384.0 / deviceSize);
+            values[NavParam.Device.ix] = indexToValue(deviceIx, Math.min(deviceSize, maxDevicesPerBank));
             sendParamValue(NavParam.Device.ix);
         });
 
         // Page navigation
         remoteControlCursor.pageNames().addValueObserver((value) -> {
             pageNames = value;
-            if (pageIx < 0 || pageNames == null || pageNames.length <= pageIx) {
-                ticks[NavParam.Page.ix] = 0;
-                sendParamTicks(NavParam.Page.ix);
+            int count = (pageNames != null) ? pageNames.length : 0;
+            ticks[NavParam.Page.ix] = count;
+            sendParamTicks(NavParam.Page.ix);
+            if (pageIx < 0 || count <= pageIx) {
+                values[NavParam.Page.ix] = 0;
+                sendParamValue(NavParam.Page.ix);
+                displayValues[NavParam.Page.ix][0] = "";
                 return;
             }
-            values[NavParam.Page.ix] = (int)(pageIx * 16384.0 / pageNames.length);
+            values[NavParam.Page.ix] = indexToValue(pageIx, count);
             sendParamValue(NavParam.Page.ix);
-            displayValues[NavParam.Page.ix][0]=pageNames[pageIx];
-            ticks[NavParam.Page.ix] = pageNames.length;
-            sendParamTicks(NavParam.Page.ix);
+            displayValues[NavParam.Page.ix][0] = pageNames[pageIx];
         });
         remoteControlCursor.selectedPageIndex().addValueObserver((value) -> {
             pageIx = value;
-            if (pageIx < 0 || pageNames == null || pageNames.length <= pageIx) {
+            int count = (pageNames != null) ? pageNames.length : 0;
+            ticks[NavParam.Page.ix] = count;
+            sendParamTicks(NavParam.Page.ix);
+            if (pageIx < 0 || count <= pageIx) {
                 values[NavParam.Page.ix] = 0;
                 sendParamValue(NavParam.Page.ix);
+                displayValues[NavParam.Page.ix][0] = "";
                 return;
             }
-            values[NavParam.Page.ix] = (int)(pageIx * 16384.0 / pageNames.length);
+            values[NavParam.Page.ix] = indexToValue(pageIx, count);
             sendParamValue(NavParam.Page.ix);
-            displayValues[NavParam.Page.ix][0]=pageNames[pageIx];
+            displayValues[NavParam.Page.ix][0] = pageNames[pageIx];
         });
 
+    }
+
+    private static int indexToValue(int ix, int count) {
+        if (count <= 0 || ix < 0 || ix >= count) {
+            return 0;
+        }
+        // center within the discrete bin so CW/CCW steps feel symmetric
+        return Math.min(16383, (int) ((ix + 0.5) * 16384.0 / count));
     }
 
 
