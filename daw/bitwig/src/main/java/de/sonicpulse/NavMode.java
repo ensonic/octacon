@@ -91,7 +91,7 @@ public class NavMode extends Mode {
         trackBank.itemCount().addValueObserver((value) -> {
             trackSize = value;
             Logger.log("Track(Ct): %d/%d", trackIx, trackSize);
-            if (trackSize < 0) {
+            if (trackSize <= 0) {
                 ticks[NavParam.Track.ix] = 0;
                 sendParamTicks(NavParam.Track.ix);
                 return;
@@ -104,10 +104,10 @@ public class NavMode extends Mode {
             values[NavParam.Track.ix] = (int)(trackIx * 16384.0 / trackSize);
             sendParamValue(NavParam.Track.ix);
         });
-        trackBank.cursorIndex().addValueObserver((value) -> {
+        cursorTrack.position().addValueObserver((value) -> {
             trackIx = value;
             Logger.log("Track(Ix): %d/%d", trackIx, trackSize);
-            if (trackSize < 0 || trackIx < 0 || trackSize <= trackIx) {
+            if (trackSize <= 0 || trackIx < 0 || trackSize <= trackIx) {
                 values[NavParam.Track.ix] = 0;
                 sendParamValue(NavParam.Track.ix);
                 return;
@@ -126,7 +126,7 @@ public class NavMode extends Mode {
         deviceBank.itemCount().addValueObserver((value) -> {
             deviceSize = value;
             Logger.log("Device(Ct): %d/%d", deviceIx, deviceSize);
-            if (deviceSize < 0) {
+            if (deviceSize <= 0) {
                 ticks[NavParam.Device.ix] = 0;
                 sendParamTicks(NavParam.Device.ix);
                 return;
@@ -142,7 +142,7 @@ public class NavMode extends Mode {
         cursorDevice.position().addValueObserver((value) -> {
             deviceIx = value;
             Logger.log("Device(Ix): %d/%d", deviceIx, deviceSize);
-            if (deviceSize < 0 || deviceIx < 0 || deviceSize <= deviceIx) {
+            if (deviceSize <= 0 || deviceIx < 0 || deviceSize <= deviceIx) {
                 values[NavParam.Device.ix] = 0;
                 sendParamValue(NavParam.Device.ix);
                 return;
@@ -189,24 +189,33 @@ public class NavMode extends Mode {
         int newIx;
         switch (np) {
             case Track:
-                newIx = (int)((values[ix] * trackSize) / 16384.0);
+                if (trackSize <= 0) {
+                    return;
+                }
+                int maxTracks = Math.min(trackSize, maxTracksPerBank);
+                newIx = (int)((values[ix] * maxTracks) / 16384.0);
+                if (newIx >= maxTracks) {
+                    newIx = maxTracks - 1;
+                }
                 if (newIx != trackIx) {
                     Logger.log("change track from %d -> %d", trackIx, newIx);
-                    int delta = newIx - trackIx;
                     trackIx = newIx;
                     trackBank.scrollIntoView(trackIx);
-                    if (delta > 0) {
-                        cursorTrack.selectNext();
-                    } else {
-                        cursorTrack.selectPrevious();
-                    }
+                    cursorTrack.selectChannel(trackBank.getItemAt(trackIx));
                 }
                 break;
             case LastPar:
                 lastParam.set(values[ix] / 16384.0);
                 break;
             case Device:
-                newIx = (int)((values[ix] * deviceSize) / 16384.0);
+                if (deviceSize <= 0) {
+                    return;
+                }
+                int maxDevices = Math.min(deviceSize, maxDevicesPerBank);
+                newIx = (int)((values[ix] * maxDevices) / 16384.0);
+                if (newIx >= maxDevices) {
+                    newIx = maxDevices - 1;
+                }
                 if (newIx != deviceIx) {
                     Logger.log("change device from %d -> %d", deviceIx, newIx);
                     deviceIx = newIx;
@@ -215,7 +224,13 @@ public class NavMode extends Mode {
                 }
                 break;
             case Page:
+                if (pageNames == null || pageNames.length == 0) {
+                    return;
+                }
                 newIx = (int)((values[ix] * pageNames.length) / 16384.0);
+                if (newIx >= pageNames.length) {
+                    newIx = pageNames.length - 1;
+                }
                 if (newIx != pageIx) {
                     pageIx = newIx;
                     remoteControlCursor.selectedPageIndex().set(pageIx);
