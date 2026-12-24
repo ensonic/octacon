@@ -86,36 +86,35 @@ void UI::enableExtInfo(bool enable) {
 }
 
 void UI::setInfo(const char *str, unsigned len) {
-    int li = sizeof(info1) - 1;
-    for (unsigned i=0; i < sizeof(info1); i++) {
-        info1[i]='\0';
-        info2[i]='\0';
+    unsigned li = sizeof(info1) - 1;
+    for (unsigned i = 0; i < sizeof(info1); i++) {
+        info1[i] = '\0';
+        info2[i] = '\0';
+    }
+    if (!d1 || !str) {
+        draw(0);
+        draw(2);
+        return;
     }
 
     // copy string into both display parts
-    int sp = 0, dp = 0;
-    while(true) {
-        if (sp == len || dp == li) {
-            break;
-        }
-        info1[dp]=str[sp];
-        if (d1->getStrWidth(info1)>=128) {
+    unsigned sp = 0, dp = 0;
+    while (sp < len && dp < li) {
+        info1[dp] = str[sp];
+        if (d1->getStrWidth(info1) >= 128) {
+            info1[dp] = '\0';
             break;
         }
         dp++; sp++;
     }
-    if (sp < len) {
-        dp = 0;
-        while(true) {
-            if (sp == len || dp == li) {
-                break;
-            }
-            info2[dp]=str[sp];
-            if (d1->getStrWidth(info2)>=128) {
-                break;
-            }
-            dp++; sp++;
+    dp = 0;
+    while (sp < len && dp < li) {
+        info2[dp] = str[sp];
+        if (d1->getStrWidth(info2) >= 128) {
+            info2[dp] = '\0';
+            break;
         }
+        dp++; sp++;
     }
     draw(0);
     draw(2);
