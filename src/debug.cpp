@@ -2,7 +2,7 @@
 
 #include <debug.h>
 
-Debug::Debug(pin_size_t rx, pin_size_t tx, unsigned long baud, SerialUART *serial) : rx(rx), tx(tx), baud(baud), serial(serial) {}
+Debug::Debug(pin_size_t rx, pin_size_t tx, unsigned long baud, SerialUART *serial) : serial(serial), rx(rx), tx(tx), baud(baud) {}
 
 void Debug::init() {
     if (!serial) return;
@@ -10,7 +10,7 @@ void Debug::init() {
     serial->setRX(rx);
     serial->setTX(tx);
     serial->begin(baud);
-    while (!serial); // wait for serial attach
+    while (!*serial); // wait for serial attach
 }
 
 void Debug::println(const char* s) {
@@ -27,11 +27,13 @@ void Debug::printf(const char* fmt, ...) {
     va_list arg;
     va_start(arg, fmt);
     char temp[80];
-    size_t len = vsnprintf(temp, sizeof(temp), fmt, arg);
+    int n = vsnprintf(temp, sizeof(temp), fmt, arg);
     va_end(arg);
-    if (len > sizeof(temp) - 1) {
+    if (n <= 0) return;
+    size_t len = (size_t)n;
+    if (len >= sizeof(temp)) {
         // lets simply truncate, this is for logging ...
-        temp[sizeof(temp) - 1] = '\0';
+        len = sizeof(temp) - 1;
     }
     serial->write((const uint8_t*) temp, len);
 }
