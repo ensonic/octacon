@@ -20,7 +20,7 @@ public:
 
     void setLimits(int mi, int ma);
     void setValue(int val);
-    void setValue(unsigned ix, int val);
+    bool setValue(unsigned ix, int val);
     int getValue(unsigned ix);
     bool* getClipped() { return clipped; }
 

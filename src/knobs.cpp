@@ -108,13 +108,18 @@ void Knobs::setValue(int val) {
     }
 }
 
-void Knobs::setValue(unsigned ix, int val) {
-    if ((millis() - lastTs[ix]) < 100) return;
+bool Knobs::setValue(unsigned ix, int val) {
+    if (ix >= numParams) return false;
+    if ((millis() - lastTs[ix]) < 100) return false;
 
+    if (val < minV) val = minV;
+    else if (val > maxV) val = maxV;
     values[ix] = val;
+    return true;
 }
 
 int Knobs::getValue(unsigned ix) {
+    if (ix >= numParams) return 0;
     return values[ix];
 }
 

@@ -17,23 +17,21 @@ Adafruit_USBD_MIDI usbMidi;
 
 static void midiControlChangeCB(uint8_t channel, uint8_t cc, uint8_t value) {
     int ix = -1;
-    int v = value;
+    int v = value & 0x7F;
 #ifdef CTRL_HIRES
-    if (cc >=  CC_MSB_ValueBase && cc < CC_MSB_ValueBase + 8) {
+    if (cc >= CC_MSB_ValueBase && cc < CC_MSB_ValueBase + numParams) {
         ix = cc - CC_MSB_ValueBase;
         v <<= 7;
-    }
-    if (cc >=  CC_LSB_ValueBase && cc < CC_LSB_ValueBase + 8) {
+    } else if (cc >= CC_LSB_ValueBase && cc < CC_LSB_ValueBase + numParams) {
         ix = cc - CC_LSB_ValueBase;
-        v += knobs.getValue(ix);
+        v = (knobs.getValue(ix) & ~0x7F) | v;
     }
 #else
-    if (cc >=  CC_MSB_ValueBase && cc < CC_MSB_ValueBase + 8) {
+    if (cc >= CC_MSB_ValueBase && cc < CC_MSB_ValueBase + numParams) {
         ix = cc - CC_MSB_ValueBase;
     }
 #endif
-    if (ix >= 0) {
-        knobs.setValue(ix, v);
+    if (ix >= 0 && knobs.setValue(ix, v)) {
         ui.setValue(ix, v);
     }
 }
