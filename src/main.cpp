@@ -31,7 +31,8 @@ void setup() {
     unsigned long ts0 = millis();
     leds.begin(); // call early to reset to black
     dbg.init();
-    dbg.println("Setup start");
+    dbg.printf("Setup start (HW v%u, FW v%u.%u.%u)\n",
+        HW_VER, FW_VER_MAJOR, FW_VER_MINOR, FW_VER_PATCH);
     mio.init(); // call early to ensure usb-id is set
 
     pinMode(LED_BUILTIN, OUTPUT);

@@ -26,6 +26,7 @@ public:
 
     void sendValueCC(uint8_t cc, int v);
     void sendButtonCC(uint8_t cc, int v);
+    void sendIdentityReply(void);
 
 private:
     using MidiTransport = MIDI_NAMESPACE::SerialMIDI<Adafruit_USBD_MIDI>;

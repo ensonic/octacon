@@ -10,6 +10,7 @@ extern Debug dbg;
 extern Leds leds;
 extern UI ui;
 extern Knobs knobs;
+extern MidiIO mio;
 
 Adafruit_USBD_MIDI usbMidi;
 
@@ -105,13 +106,20 @@ static void midiSysExFlags(byte *data, unsigned size) {
 }
 
 static void midiSysExCB(byte * data, unsigned size) {
-    // min size is 'F0 7D` + cmd + 'F7'
-    if (size < 4) {
-        dbg.println("sysex too short");
+    // min size is 'F0 7D' + cmd + 'F7'
+    if (size < 4 || data[0] != 0xF0 || data[size-1] != 0xF7) {
+        dbg.println("bad sysex");
         return;
     }
-    // bad sysex
-    if (data[0] != 0xF0 || data[1] != 0x7D || data[size-1] != 0xF7) {
+    // Universal Non-Real-Time SysEx: Identity Request (F0 7E <dev> 06 01 F7)
+    if (data[1] == 0x7E) {
+        if (size == 6 && (data[2] == 0x7F || data[2] == 0x00) &&
+            data[3] == 0x06 && data[4] == 0x01) {
+            mio.sendIdentityReply();
+        }
+        return;
+    }
+    if (data[1] != 0x7D) {
         dbg.println("bad sysex");
         return;
     }
@@ -175,4 +183,24 @@ void MidiIO::sendValueCC(uint8_t cc, int v) {
 
 void MidiIO::sendButtonCC(uint8_t cc, int v) {
     midiInterface.sendControlChange(CC_ButtonBase + cc, v, 1);
+}
+
+void MidiIO::sendIdentityReply(void) {
+    // Universal Non-Real-Time SysEx: Identity Reply (MIDI 1.0 spec)
+    // F0 7E <dev=00> 06 02 <mfr=7D> <fam=01 00> <hw_lo hw_hi> <fw_maj fw_min fw_pat 00> F7
+    const byte payload[] = {
+        0x7E,
+        0x00,
+        0x06, 0x02,
+        0x7D,
+        0x01, 0x00,
+        HW_VER & 0x7F, 0x00,
+        FW_VER_MAJOR & 0x7F,
+        FW_VER_MINOR & 0x7F,
+        FW_VER_PATCH & 0x7F,
+        0x00,
+    };
+    dbg.printf("SysEx: identity HW v%u, FW v%u.%u.%u\n",
+        HW_VER, FW_VER_MAJOR, FW_VER_MINOR, FW_VER_PATCH);
+    midiInterface.sendSysEx(sizeof(payload), payload, false);
 }
