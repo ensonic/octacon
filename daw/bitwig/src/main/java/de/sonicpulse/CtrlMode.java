@@ -66,7 +66,7 @@ public class CtrlMode extends Mode {
         ).forEach((k,v) -> {
             final String key = k;
             v.addValueObserver((value) -> {
-                if (value == "" ) {
+                if (value == null || value.isEmpty()) {
                     return;
                 }
                 info.put(key, value);

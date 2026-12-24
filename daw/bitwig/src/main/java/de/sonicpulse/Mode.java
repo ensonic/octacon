@@ -1,5 +1,7 @@
 package de.sonicpulse;
 
+import java.util.Objects;
+
 import com.bitwig.extension.api.util.midi.ShortMidiMessage;
 
 public class Mode {
@@ -89,7 +91,7 @@ public class Mode {
         if (!active) return;
         for (int ix = 0; ix < NumControls; ix++) {
             String[] dv = displayValues[ix];
-            if (dv[0] == dv[1]) {
+            if (Objects.equals(dv[0], dv[1])) {
                 continue;
             }
             dv[1] = dv[0];
