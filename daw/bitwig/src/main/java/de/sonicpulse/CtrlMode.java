@@ -1,7 +1,6 @@
 package de.sonicpulse;
 
 import java.util.HashMap;
-import java.util.Map;
 
 import com.bitwig.extension.controller.api.ControllerHost;
 import com.bitwig.extension.controller.api.CursorDevice;
@@ -56,41 +55,43 @@ public class CtrlMode extends Mode {
             });
         }
 
-        Map.of(
-            "track", cursorTrack.name(),
-            "device", cursorDevice.name(),
-            // TODO: this works for device/preset-pages, but not for module/modulator pages ??
-		    // e.g. open Polymer and select "Union" or "Vibrato"
-            // Same issue in js, reported to Bitwig in 06/2025
-            "page", remoteControlCursor.getName()
-        ).forEach((k,v) -> {
-            final String key = k;
-            v.addValueObserver((value) -> {
-                if (value == null || value.isEmpty()) {
-                    return;
-                }
-                info.put(key, value);
-                updateInfoString();
-            });
+        cursorTrack.name().addValueObserver((value) -> {
+            info.put("track", value != null ? value : "");
+            updateInfoString();
+        });
+        cursorDevice.name().addValueObserver((value) -> {
+            info.put("device", value != null ? value : "");
+            updateInfoString();
+        });
+        // TODO: this works for device/preset-pages, but not for module/modulator pages ??
+        // e.g. open Polymer and select "Union" or "Vibrato"
+        // Same issue in js, reported to Bitwig in 06/2025
+        remoteControlCursor.getName().addValueObserver((value) -> {
+            if (value == null || value.isEmpty()) {
+                return;
+            }
+            info.put("page", value);
+            updateInfoString();
         });
         // complex workaround to get all page-names (see TODO above)
         remoteControlCursor.pageNames().addValueObserver((value) -> {
             pageNames = value;
-            if (pageIx < 0 || pageNames == null || pageNames.length <= pageIx) {
-                return;
-            }
-            info.put("page", pageNames[pageIx]);
-            updateInfoString();
+            updatePageName();
         });
         remoteControlCursor.selectedPageIndex().addValueObserver((value) -> {
             pageIx = value;
-            if (pageIx < 0 || pageNames == null || pageNames.length <= pageIx) {
-                return;
-            }
-            info.put("page", pageNames[pageIx]);
-            updateInfoString();
+            updatePageName();
         });
 
+    }
+
+    private void updatePageName() {
+        if (pageIx < 0 || pageNames == null || pageNames.length <= pageIx) {
+            info.put("page", "");
+        } else {
+            info.put("page", pageNames[pageIx]);
+        }
+        updateInfoString();
     }
 
     @Override
