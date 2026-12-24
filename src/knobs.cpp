@@ -63,17 +63,25 @@ void Knobs::tick(void) {
 
         float vaf = (float)(va-ADC_50_PCT)/(float)ADC_50_PCT;
         float vbf = (float)(vb-ADC_50_PCT)/(float)ADC_50_PCT;
-        int delta = scale * pots[i].update(vaf, vbf);
+        float potDelta = pots[i].update(vaf, vbf);
+        int delta = 0;
+        if (active && potDelta != 0.0f) {
+            float fdelta = frac[i] + scale * potDelta;
+            delta = (int)fdelta;
+            frac[i] = fdelta - delta;
+        }
         if (active && vcb && abs(delta) > 0) {
             lastTs[i] = millis();
             int v=values[i];
             if ( v + delta > maxV) {
                 //dbg.printf("clip upper: %d + %d\n", v, delta);
                 delta = maxV - values[i];
+                frac[i] = 0.0f;
                 clipped[i] = !clipped[i];
             } else if (v + delta < minV) {
                 //dbg.printf("clip lower: %d + %d\n", v, delta);
                 delta = minV - values[i];
+                frac[i] = 0.0f;
                 clipped[i] = !clipped[i];
             } else {
                 clipped[i] = false;
@@ -114,6 +122,7 @@ void Knobs::setActive(bool active) {
     if (!active) {
         for (unsigned i = 0; i < numParams; i++) {
             clipped[i] = false;
+            frac[i] = 0.0f;
         }
     }
 }
@@ -127,6 +136,7 @@ void Knobs::setLimits(int mi, int ma) {
 void Knobs::setValue(int val) {
     for (unsigned i = 0; i < numParams; i++) {
        values[i] = val;
+       frac[i] = 0.0f;
     }
 }
 
@@ -137,6 +147,7 @@ bool Knobs::setValue(unsigned ix, int val) {
     if (val < minV) val = minV;
     else if (val > maxV) val = maxV;
     values[ix] = val;
+    frac[ix] = 0.0f;
     return true;
 }
 

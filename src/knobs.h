@@ -38,6 +38,7 @@ private:
     // ignore changes less than this in the adc range
     int threshold = 14;
     int values[numParams] = {0,};
+    float frac[numParams] = {0.0f,};
     int buttons[numParams] = {0,};
     bool clipped[numParams] = {false,};
     // ignore value changes when we turn the know to prevent jumps
