@@ -69,7 +69,10 @@ void UI::setValue(unsigned ix, unsigned value) {
         dbg.printf("ix=%u > %u\n", ix, numParams);
         return;
     }
-    p[ix].value = value / UI_SCALE;
+    if (value > VAL_MAX) {
+        value = VAL_MAX;
+    }
+    p[ix].value = value;
     draw(ix);
 }
 
@@ -187,7 +190,7 @@ void UI::drawParam(U8G2 *d, unsigned x, unsigned by, unsigned ly, UIParam &p) {
     d->setMaxClipWindow();
     // value box
     d->drawFrame(x, by, 63, 14);
-    d->drawBox(x, by + 1, p.value/2, 13);
+    d->drawBox(x, by + 1, p.value / (UI_SCALE * 2), 13);
     // param name
     d->setClipWindow(x, ly - 10, x + w, ly+1);
     d->drawStr(x, ly, p.name.c_str());  // 24 = 16 + 7 + 1
