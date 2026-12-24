@@ -34,7 +34,7 @@ void Knobs::begin(void) {
         float vaf = (float)(va - ADC_50_PCT) / (float)ADC_50_PCT;
         float vbf = (float)(vb - ADC_50_PCT) / (float)ADC_50_PCT;
         pots[i].update(vaf, vbf);
-        buttons[i] = btn->read();
+        buttons[i] = !btn->read();
         clipped[i] = false;
     }
 }
@@ -92,7 +92,8 @@ void Knobs::tick(void) {
             clipped[i] = false;
         }
  
-        auto button = btn->read();
+        // buttons are active-low (INPUT_PULLUP): 1 = pressed, 0 = released
+        auto button = !btn->read();
         if (button != buttons[i]) {
             buttons[i] = button;
             if (active && bcb) {
