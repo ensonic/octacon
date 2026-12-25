@@ -91,6 +91,30 @@ void test_first_update_returns_zero() {
     TEST_ASSERT_EQUAL_FLOAT(0.0f, d);
 }
 
+void test_full_revolution_cw_and_ccw() {
+    EndlessPotentiometer p;
+    const int steps = 360;
+    const float twoPi = 2.0f * (float)M_PI;
+    // Start at angle = 0 -> (cos, sin) = (1, 0)
+    p.update(1.0f, 0.0f);
+
+    // Full CW revolution (angle decreases from 0 to -2*pi, value increases by +1.0)
+    float sumCw = 0.0f;
+    for (int i = 1; i <= steps; i++) {
+        float a = -(twoPi * i) / steps;
+        sumCw += p.update(cosf(a), sinf(a));
+    }
+    TEST_ASSERT_FLOAT_WITHIN(0.002f, 1.0f, sumCw);
+
+    // Full CCW revolution (angle increases from 0 to +2*pi, value decreases by -1.0)
+    float sumCcw = 0.0f;
+    for (int i = 1; i <= steps; i++) {
+        float a = (twoPi * i) / steps;
+        sumCcw += p.update(cosf(a), sinf(a));
+    }
+    TEST_ASSERT_FLOAT_WITHIN(0.002f, -1.0f, sumCcw);
+}
+
 int main(int argc, char **argv) {
     UNITY_BEGIN();
     RUN_TEST(test_first_update_returns_zero);
@@ -100,5 +124,6 @@ int main(int argc, char **argv) {
     RUN_TEST(test_wrap_cw);
     RUN_TEST(test_wrap_ccw);
     RUN_TEST(test_jitter_at_wrap);
+    RUN_TEST(test_full_revolution_cw_and_ccw);
     UNITY_END();
 }
