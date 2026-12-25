@@ -333,6 +333,36 @@ void test_leds_clamp_flashed_lightness_to_unit() {
     TEST_ASSERT_FLOAT_WITHIN(0.0001f, 1.0f, strip2.pixels[0].L);
 }
 
+void test_leds_skip_redundant_show_when_unchanged() {
+    leds.setColors();
+    TEST_ASSERT_EQUAL_UINT(1, strip1.showCount);
+    TEST_ASSERT_EQUAL_UINT(1, strip2.showCount);
+
+    // Repeated calls with identical state must not re-transmit WS2812 frames
+    leds.setColors();
+    leds.setBrightness(0.05f);
+    leds.setPattern(0);
+    TEST_ASSERT_EQUAL_UINT(1, strip1.showCount);
+    TEST_ASSERT_EQUAL_UINT(1, strip2.showCount);
+
+    // Flash state change must transmit once, then stay quiet
+    knobs.getClipped()[0] = true;
+    leds.setColors();
+    TEST_ASSERT_EQUAL_UINT(2, strip1.showCount);
+    TEST_ASSERT_EQUAL_UINT(2, strip2.showCount);
+
+    leds.setColors();
+    TEST_ASSERT_EQUAL_UINT(2, strip1.showCount);
+
+    // Clearing flash or changing pattern must transmit again
+    knobs.getClipped()[0] = false;
+    leds.setColors();
+    TEST_ASSERT_EQUAL_UINT(3, strip1.showCount);
+
+    leds.setPattern(1);
+    TEST_ASSERT_EQUAL_UINT(4, strip1.showCount);
+}
+
 // --- MidiIO regression tests ---
 
 void test_midi_14bit_cc_reassembly_masks_lsb_without_overflow() {
@@ -405,6 +435,7 @@ int main(int argc, char **argv) {
     RUN_TEST(test_ui_standalone_percentage_midicc_labels_and_clamping);
     RUN_TEST(test_ui_automation_indicator_stays_inside_frame);
     RUN_TEST(test_leds_clamp_flashed_lightness_to_unit);
+    RUN_TEST(test_leds_skip_redundant_show_when_unchanged);
     RUN_TEST(test_midi_14bit_cc_reassembly_masks_lsb_without_overflow);
     RUN_TEST(test_midi_sysex_rejects_truncated_string_payload);
     RUN_TEST(test_midi_identity_request_replies_with_hw_and_fw_version);

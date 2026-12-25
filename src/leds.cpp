@@ -35,6 +35,7 @@ static unsigned num_patterns = (sizeof(patterns)/sizeof(*patterns));
 Leds::Leds(LedStripType *npb1, LedStripType *npb2) : npb1(npb1), npb2(npb2) {}
 
 void Leds::begin() {
+    dirty = true;
     npb1->Begin();
     if (npb2 == nullptr) return;
     npb2->Begin();
@@ -47,7 +48,11 @@ static float clampUnit(float v) {
 }
 
 void Leds::setBrightness(float brightness) {
-    this->brightness = clampUnit(brightness);
+    float clamped = clampUnit(brightness);
+    if (clamped != this->brightness) {
+        this->brightness = clamped;
+        dirty = true;
+    }
     setColors();
 }
 
@@ -55,15 +60,34 @@ void Leds::setPattern(unsigned pattern) {
     if (pattern >= num_patterns) {
         pattern = 0;
     }
-    this->pattern = pattern;
+    if (pattern != this->pattern) {
+        this->pattern = pattern;
+        dirty = true;
+    }
     setColors();
 }
 
 void Leds::setFlash(bool* flash) {
-    this->flash = flash;
+    if (this->flash != flash) {
+        this->flash = flash;
+        dirty = true;
+    }
 }
 
 void Leds::setColors() {
+    bool flashChanged = false;
+    for (unsigned i = 0; i < numParams; i++) {
+        bool f = flash ? flash[i] : false;
+        if (f != lastFlash[i]) {
+            lastFlash[i] = f;
+            flashChanged = true;
+        }
+    }
+    if (!dirty && !flashChanged) {
+        return;
+    }
+    dirty = false;
+
     uint16_t bwci = 0;
     HslColor *colors = patterns[pattern];
 

@@ -32,6 +32,8 @@ class Leds {
     private:
         LedStripType *npb1, *npb2;
         bool* flash = nullptr;
+        bool lastFlash[numParams] = {false,};
+        bool dirty = true;
         unsigned pattern = 0;
         float brightness = 0.05;
 

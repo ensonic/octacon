@@ -81,10 +81,10 @@ void loop() {
     }
 
     static unsigned long tt = 0;
-    static unsigned long touch_wait = 0;
+    static unsigned long touch_wait = 25;
     static boolean touched = false;
-    if (m - tt > touch_wait)  {
-        touch_wait = 0;
+    if (m - tt >= touch_wait)  {
+        touch_wait = 25;
         // csv is the discharge time, if long, the sensor has been touched
         unsigned long csv = capsense.touch();
         //dbg.printf("CapSensor: %lf µs\n", csv);
