@@ -28,8 +28,10 @@ void Knobs::begin(void) {
     analogReadResolution(12);
     for (unsigned i = 0; i < numParams; i++) {
         vala->channel(kmap[i]);
-        delayMicroseconds(1); // let ADC settle
+        delayMicroseconds(30); // let 20k pot + CD74HC4051 mux settle to 12-bit accuracy
+        (void)vala->read();    // discard first conversion after ADC/mux channel switch
         auto va = mavgA[i].update(vala->read());
+        (void)valb->read();
         auto vb = mavgB[i].update(valb->read());
         float vaf = (float)(va - ADC_50_PCT) / (float)ADC_50_PCT;
         float vbf = (float)(vb - ADC_50_PCT) / (float)ADC_50_PCT;
@@ -44,9 +46,11 @@ void Knobs::tick(void) {
         // it is enough to drive one multiplexer address, as we use the same 
         // S{0,1,2} pins for all 3 multiplexers
         vala->channel(kmap[i]);
-        delayMicroseconds(1); // let  ADC settle
+        delayMicroseconds(30); // let 20k pot + CD74HC4051 mux settle to 12-bit accuracy
 
+        (void)vala->read();    // discard first conversion after ADC/mux channel switch
         auto va = mavgA[i].update(vala->read());
+        (void)valb->read();
         auto vb = mavgB[i].update(valb->read());
        
         // see plot.py

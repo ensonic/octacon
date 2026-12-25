@@ -54,8 +54,9 @@ public:
 
 inline unsigned long fakeMillis = 0;
 inline int lastAdcResolution = 0;
+inline unsigned int lastDelayUs = 0;
 
 inline unsigned long millis() { return fakeMillis; }
 inline void delay(unsigned long) {}
-inline void delayMicroseconds(unsigned int) {}
+inline void delayMicroseconds(unsigned int us) { lastDelayUs = us; }
 inline void analogReadResolution(int bits) { lastAdcResolution = bits; }
