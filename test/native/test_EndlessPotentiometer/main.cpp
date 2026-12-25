@@ -91,28 +91,55 @@ void test_first_update_returns_zero() {
     TEST_ASSERT_EQUAL_FLOAT(0.0f, d);
 }
 
+static float triangleWave(float phase) {
+    phase = phase - floorf(phase);
+    if (phase < 0.5f) {
+        return -1.0f + 4.0f * phase; // -1 -> +1
+    }
+    return 3.0f - 4.0f * phase;      // +1 -> -1
+}
+
 void test_full_revolution_cw_and_ccw() {
     EndlessPotentiometer p;
     const int steps = 360;
-    const float twoPi = 2.0f * (float)M_PI;
-    // Start at angle = 0 -> (cos, sin) = (1, 0)
-    p.update(1.0f, 0.0f);
+    // Start at pos = 0.0 -> (va, vb) = (-1, 0)
+    p.update(triangleWave(0.0f), triangleWave(0.25f));
 
-    // Full CW revolution (angle decreases from 0 to -2*pi, value increases by +1.0)
+    // Full CW revolution (pos increases 0.0 -> 1.0, sum = +1.0, uniform per-step delta)
     float sumCw = 0.0f;
     for (int i = 1; i <= steps; i++) {
-        float a = -(twoPi * i) / steps;
-        sumCw += p.update(cosf(a), sinf(a));
+        float pos = (float)i / (float)steps;
+        float d = p.update(triangleWave(pos), triangleWave(pos + 0.25f));
+        TEST_ASSERT_FLOAT_WITHIN(0.0005f, 1.0f / (float)steps, d);
+        sumCw += d;
     }
     TEST_ASSERT_FLOAT_WITHIN(0.002f, 1.0f, sumCw);
 
-    // Full CCW revolution (angle increases from 0 to +2*pi, value decreases by -1.0)
+    // Full CCW revolution (pos decreases 1.0 -> 0.0, sum = -1.0)
     float sumCcw = 0.0f;
     for (int i = 1; i <= steps; i++) {
-        float a = (twoPi * i) / steps;
-        sumCcw += p.update(cosf(a), sinf(a));
+        float pos = 1.0f - (float)i / (float)steps;
+        float d = p.update(triangleWave(pos), triangleWave(pos + 0.25f));
+        TEST_ASSERT_FLOAT_WITHIN(0.0005f, -1.0f / (float)steps, d);
+        sumCcw += d;
     }
     TEST_ASSERT_FLOAT_WITHIN(0.002f, -1.0f, sumCcw);
+}
+
+void test_ignores_noise_on_inactive_turnaround_wiper() {
+    EndlessPotentiometer p;
+    // Wiper A is in its turnaround zone near +1.0, wiper B is steady in linear center (+0.10)
+    p.update(0.90f, 0.10f);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, p.update(1.00f, 0.10f));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, p.update(0.80f, 0.10f));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, p.update(0.95f, 0.10f));
+
+    // Wiper B is in its turnaround zone near -1.0, wiper A is steady in linear center (-0.15)
+    EndlessPotentiometer p2;
+    p2.update(-0.15f, -0.90f);
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, p2.update(-0.15f, -1.00f));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, p2.update(-0.15f, -0.80f));
+    TEST_ASSERT_EQUAL_FLOAT(0.0f, p2.update(-0.15f, -0.95f));
 }
 
 int main(int argc, char **argv) {
@@ -125,5 +152,6 @@ int main(int argc, char **argv) {
     RUN_TEST(test_wrap_ccw);
     RUN_TEST(test_jitter_at_wrap);
     RUN_TEST(test_full_revolution_cw_and_ccw);
+    RUN_TEST(test_ignores_noise_on_inactive_turnaround_wiper);
     UNITY_END();
 }

@@ -1,33 +1,51 @@
 // logic for handling dual wiper pots
 
 #include <EndlessPotentiometer.h>
-#include <math.h> // for fabs, atan2
+#include <math.h> // for fabsf
 
-static const float PI2 = M_PI + M_PI;
+// Hysteresis margin around the 45°/135°/225°/315° crossover (|va| == |vb|)
+// to prevent active-wiper chattering from ADC noise.
+static constexpr float SWITCH_HYST = 0.05f;
 
 EndlessPotentiometer::EndlessPotentiometer() {}
 
 float EndlessPotentiometer::update(float va, float vb) {
-    // atan2 is meant for cos and sin, but we actually have triangles
-    // map them to -1 .. +1 range
-    // the function takes (y,x) but it doesn't mater as we care about the delta
-    float angle = atan2f(vb, va);
-    // map angle from -pi .. pi -> 0.0 .. 1.0 (and flip) 
-    float value = 0.5f - (angle / PI2);
+    // Dual-wiper endless pots output two 90°-shifted triangle/trapezoid waves
+    // mapped to -1..+1. Near ±1 each wiper enters a noisy turnaround/flat zone
+    // while the other wiper is right in the middle of its clean linear sweep.
+    // Decode deltas solely from the wiper closest to 0, using only the sign of
+    // the opposite wiper to determine direction:
+    //   CW sweep: (-1, 0) -> (0, +1) -> (+1, 0) -> (0, -1) -> (-1, 0)
+    float absA = fabsf(va);
+    float absB = fabsf(vb);
+
     if (!initialized) {
-        last = value;
+        lastVa = va;
+        lastVb = vb;
+        useA = (absA < absB);
         initialized = true;
         return 0.0f;
     }
-    float delta = value - last;
-    if (delta > 0.5f) { // handle 0° -> 360° transition (CCW)
-        delta -= 1.0f;
-    } else if (delta < -0.5f) { // handle 360° -> 0° transition (CW)
-        delta += 1.0f;
+
+    if (useA && (absB + SWITCH_HYST) < absA) {
+        useA = false;
+    } else if (!useA && (absA + SWITCH_HYST) < absB) {
+        useA = true;
     }
+
+    // Each wiper sweeps -1..+1 (span 2.0) over half a revolution (0.5 turns),
+    // so 1 unit of wiper change = 0.25 of a full revolution.
+    float delta;
+    if (useA) {
+        delta = ((vb >= 0.0f) ? (va - lastVa) : (lastVa - va)) * 0.25f;
+    } else {
+        delta = ((va < 0.0f) ? (vb - lastVb) : (lastVb - vb)) * 0.25f;
+    }
+
     if (fabsf(delta) < threshold) { // handle jitter
         return 0.0f;
     }
-    last = value;
+    lastVa = va;
+    lastVb = vb;
     return delta;
 }
