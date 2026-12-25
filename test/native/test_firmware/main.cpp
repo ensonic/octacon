@@ -230,6 +230,28 @@ void test_knobs_discards_first_crosstalk_read_after_mux_switch() {
     TEST_ASSERT_EQUAL_INT(0, knobs.getValue(0));
 }
 
+void test_knobs_oversampling_rejects_outlier_spikes() {
+    knobs.setActive(true);
+    // 1 dummy read + 18 samples on knob 0 containing both a rail-high (4095)
+    // and rail-low (0) single-sample spike amidst steady resting values (2048).
+    muxA.sequence[testKmap[0]] = {
+        0, // dummy
+        2048, 2048, 4095, 2048, 2048, 2048, 0, 2048, 2048,
+        2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048, 2048
+    };
+    muxB.sequence[testKmap[0]] = {
+        0, // dummy
+        4095, 0, 4095, 4095, 4095, 4095, 4095, 4095, 4095,
+        4095, 4095, 4095, 4095, 4095, 4095, 4095, 4095, 4095
+    };
+
+    fakeMillis += 20;
+    knobs.tick();
+
+    TEST_ASSERT_EQUAL_INT(0, valCbCount);
+    TEST_ASSERT_EQUAL_INT(0, knobs.getValue(0));
+}
+
 void test_knobs_7bit_fractional_step_accumulation() {
     // Configure 7-bit range [0..127] where small turns produce 0.5..0.9 steps/tick
     knobs.setLimits(0, 127);
@@ -377,6 +399,7 @@ int main(int argc, char **argv) {
     RUN_TEST(test_knobs_active_low_button_polarity);
     RUN_TEST(test_knobs_setvalue_bounds_clamping_and_guard);
     RUN_TEST(test_knobs_discards_first_crosstalk_read_after_mux_switch);
+    RUN_TEST(test_knobs_oversampling_rejects_outlier_spikes);
     RUN_TEST(test_knobs_7bit_fractional_step_accumulation);
     RUN_TEST(test_ui_setinfo_splits_without_duplicating_boundary_char);
     RUN_TEST(test_ui_standalone_percentage_midicc_labels_and_clamping);

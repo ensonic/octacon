@@ -11,6 +11,26 @@ extern Debug dbg;
 static const int ADC_100_PCT = (1<<12);
 static const int ADC_50_PCT = (ADC_100_PCT>>1);
 
+// Burst-oversample one wiper: discard 1 dummy read after ADC/mux switch, then
+// take 18 consecutive samples, drop the min and max outlier spikes, and average 16.
+static int readOversampled(admux::Mux *mux) {
+    constexpr int numAvgSamples = 16;
+    constexpr int numReads = numAvgSamples + 2;
+    (void)mux->read(); // discard first conversion after ADC/mux channel switch
+    int first = mux->read();
+    int sum = first;
+    int minV = first;
+    int maxV = first;
+    for (int s = 1; s < numReads; s++) {
+        int v = mux->read();
+        sum += v;
+        if (v < minV) minV = v;
+        if (v > maxV) maxV = v;
+    }
+    sum -= (minV + maxV);
+    return (sum + (numAvgSamples >> 1)) / numAvgSamples;
+}
+
 /* which pot to debug (press button to switch)
 static int dbgix=0;
 static int vami=ADC_100_PCT,vama=0;
@@ -29,10 +49,8 @@ void Knobs::begin(void) {
     for (unsigned i = 0; i < numParams; i++) {
         vala->channel(kmap[i]);
         delayMicroseconds(30); // let 20k pot + CD74HC4051 mux settle to 12-bit accuracy
-        (void)vala->read();    // discard first conversion after ADC/mux channel switch
-        auto va = mavgA[i].update(vala->read());
-        (void)valb->read();
-        auto vb = mavgB[i].update(valb->read());
+        auto va = mavgA[i].update(readOversampled(vala));
+        auto vb = mavgB[i].update(readOversampled(valb));
         float vaf = (float)(va - ADC_50_PCT) / (float)ADC_50_PCT;
         float vbf = (float)(vb - ADC_50_PCT) / (float)ADC_50_PCT;
         pots[i].update(vaf, vbf);
@@ -48,10 +66,8 @@ void Knobs::tick(void) {
         vala->channel(kmap[i]);
         delayMicroseconds(30); // let 20k pot + CD74HC4051 mux settle to 12-bit accuracy
 
-        (void)vala->read();    // discard first conversion after ADC/mux channel switch
-        auto va = mavgA[i].update(vala->read());
-        (void)valb->read();
-        auto vb = mavgB[i].update(valb->read());
+        auto va = mavgA[i].update(readOversampled(vala));
+        auto vb = mavgB[i].update(readOversampled(valb));
        
         // see plot.py
         /*if (i==0) {
