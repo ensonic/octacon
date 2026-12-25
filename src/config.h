@@ -18,7 +18,7 @@ const uint8_t CC_ButtonBase = 9 + 8;
 #define HW_VER 2
 
 #define FW_VER_MAJOR 0
-#define FW_VER_MINOR 1
+#define FW_VER_MINOR 2
 #define FW_VER_PATCH 0
 
 // enable 14bit mode, otherwise 7bit
