@@ -36,7 +36,7 @@ private:
     int minV = 0, maxV = 0;
     float scale = 0.0f;
     // ignore changes less than this in the adc range
-    int threshold = 14;
+    int threshold = 7;
     int values[numParams] = {0,};
     float frac[numParams] = {0.0f,};
     int buttons[numParams] = {0,};
