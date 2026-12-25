@@ -36,6 +36,9 @@ void setup() {
     mio.init(); // call early to ensure usb-id is set
 
     pinMode(LED_BUILTIN, OUTPUT);
+    // Force onboard SMPS into fixed-frequency PWM mode (GPIO23 = PS) to reduce 3.3V ADC ripple
+    pinMode(23, OUTPUT);
+    digitalWrite(23, HIGH);
 
     ui.init();
 
